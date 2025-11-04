@@ -7,7 +7,7 @@ var hargaEmasRupiah = 1100000
 var list = []
 
 function muatHistory() {
-    var zakatHistory = localStorage.getItem("list")
+    var zakatHistory = localStorage.getItem("zakatHistory")
     if (zakatHistory !== null) {
         list = JSON.parse(zakatHistory)
     }
@@ -17,30 +17,26 @@ function muatHistory() {
 function tampilkan() {
     historyList.innerHTML = "";
 
-    for (var i = 0; i < tugas.length; i++) {
+    for (var i = 0; i < list.length; i++) {
         var li = document.createElement("li");
         li.className = "item-tugas";
         li.innerHTML =
-            "<span>" + tugas[i] + '</span><button onclick="hapus(' + i + ')">Hapus</button>'
+            "<span>" + list[i] + '</span><button onclick="hapus(' + i + ')">Hapus</button>'
         historyList.appendChild(li)
     }
 
 
 }
 
-function tambah() {
-    var teks = input.value.trim()
-
-    list.push(teks);//masukkan ke array
-    localStorage.setItem("tugas", JSON.stringify(list)); //simpan ke lokal storage
-
-    input.value = ""; //kosongkan input
-    tampilkan(); //tsmpilksn ulsng
+function hapus(index) {
+    list.splice(index, 1);
+    localStorage.setItem("zakatHistory", JSON.stringify(list))
+    tampilkan()
 }
 
-function simpanHistory(text) {
-    const zakat = document.getElementsByClassName("zakatHistory")
-    var list = DataTransfer.JSON.parse(data) //ngubah string ke array
+
+function simpanHistory(teks) {
+    var list = JSON.parse(localStorage.getItem("zakatHistory")) || []
 
     list.unshift(teks); //nambah data
     if (list.length > 10)
@@ -56,7 +52,7 @@ tombol.addEventListener('click', function () {
     var emas = parseFloat(inputGram.value);
     var nisab = 85; // nisab zakat emas = 85 gram
 
-    // Validasi input
+    
     if (isNaN(emas) || emas <= 0) {
         hasil.textContent = "Masukkan jumlah emas yang valid!";
         return;
@@ -68,9 +64,9 @@ tombol.addEventListener('click', function () {
     } else {
         var zakat = emas * 0.025; // 2.5% zakat
         var rupiah = zakat * hargaEmasRupiah;
-        hasil.textContent = `Wajib zakat ${zakat.toFixed(2)} gram`;
+        hasil.textContent = `Wajib zakat ${zakat} gram`;
 
-        simpanHistory(`Emas ${emas}g → Zakat ${zakat.toFixed(2)}g (Rp ${rupiah})`);
+        simpanHistory(`Emas ${emas}g → Zakat ${zakat}g`);
     }
 
     // Kosongkan input setelah proses
